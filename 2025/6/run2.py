@@ -1,35 +1,30 @@
 import sys
 
-inputs = [line.strip() for line in sys.stdin]
-
+inputs = [list(line.replace('\n','')) for line in sys.stdin]
+print(inputs)
 R = len(inputs)
+C = len(inputs[0])
 
+numbers = [''.join([inputs[r][c] for r in range(R)]).replace(' ','') for c in range(C)]
+print(numbers)
 count = 0
-
-ranges = []
-i = 0
-while i < R:
-    line = inputs[i]
-    if not line:
-        break
-    r = [int(v) for v in line.split('-')]
-    ranges.append(r)
-    i += 1
-i += 1
-
-ranges.sort()
-print(ranges)
-
-i = 0
-while i < len(ranges) - 1:
-    if ranges[i][1] >= ranges[i+1][0]:
-        ranges[i] = [ranges[i][0], max(ranges[i][1], ranges[i+1][1])]
-        del ranges[i+1]
+a = 0
+for s in numbers:
+    if not s:
+        continue
+    elif s[-1] == '*':
+        count += a
+        print(a)
+        op = '*'
+        a = int(s[:-1])
+    elif s[-1] == '+':
+        count += a
+        print(a)
+        op = '+'
+        a = int(s[:-1])
+    elif op == '+':
+        a += int(s)
     else:
-        i += 1
+        a *= int(s)
 
-for r in ranges:
-    count += r[1] - r[0] + 1
-
-print(ranges)
-print(count)
+print(count + a)
