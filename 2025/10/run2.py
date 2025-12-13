@@ -1,30 +1,39 @@
 import sys
 from collections import deque
+import math
 
+def findFewestPresses(neededJoltages, buttons):
+    start = [0] * len(neededJoltages)
+    visited = {','.join(map(str,start)): 0}
+    q = deque([(start, 0)])
 
-def findFewestPresses(needed, buttons, current, index):
-    if needed == current:
-        return 0
-    if index == len(buttons):
-        return -1
-    button = buttons[index]
-    # print(current, button)
-    
-    r = sys.maxsize
-    pushes = 0
-    done = False
-    while not done:
-        steps = findFewestPresses(needed, buttons, current.copy(), index+1)
-        if steps >= 0:
-            r = min(r, pushes + steps)
-        for i in button:
-            current[i] += 1
-            if current[i] > needed[i]:
-                done = True
-        pushes += 1
-    if r < sys.maxsize:
-        print(r, needed, current)
-        return r
+    while q:
+        joltages, steps = q.popleft()
+        # diff = [neededJoltages[i] - joltages[i] for i in range(len(joltages))]
+        # gcd = math.gcd(diff)
+        # inverse = [d // gcd for d in diff]
+        # inverseString
+        # print(len(q), joltages, steps)
+        for button in buttons:
+            newJoltages = list(joltages)
+            for l in button:
+                newJoltages[l] += 1
+            newJoltages = tuple(newJoltages)
+            if newJoltages not in visited:
+                greater = False
+                equal = True
+                for i in range(len(neededJoltages)):
+                    if newJoltages[i] > neededJoltages[i]:
+                        greater = True
+                    if newJoltages[i] < neededJoltages[i]:
+                        equal = False
+                if greater:
+                    continue
+                if equal:
+                    return steps+1
+                visited[newJoltages] = steps+1
+                q.append((newJoltages, steps+1))
+                print(newJoltages)
     return -1
 
 
@@ -45,8 +54,8 @@ for line in inputs:
         s = s[1:-1]
         button = [int(d) for d in s.split(',')]
         buttons.append(button)
-    pushes = findFewestPresses(joltages, buttons, [0] * len(joltages), 0)
-    print(lightString, buttons, pushes, joltages)
+    pushes = findFewestPresses(joltages, buttons)
+    print(lightString, buttons, pushes)
     count += pushes
 
 print(count)
