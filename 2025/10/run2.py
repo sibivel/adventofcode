@@ -1,40 +1,18 @@
 import sys
-from collections import deque
-import math
+from scipy.optimize import linprog
+
 
 def findFewestPresses(neededJoltages, buttons):
-    start = [0] * len(neededJoltages)
-    visited = {','.join(map(str,start)): 0}
-    q = deque([(start, 0)])
-
-    while q:
-        joltages, steps = q.popleft()
-        # diff = [neededJoltages[i] - joltages[i] for i in range(len(joltages))]
-        # gcd = math.gcd(diff)
-        # inverse = [d // gcd for d in diff]
-        # inverseString
-        # print(len(q), joltages, steps)
-        for button in buttons:
-            newJoltages = list(joltages)
-            for l in button:
-                newJoltages[l] += 1
-            newJoltages = tuple(newJoltages)
-            if newJoltages not in visited:
-                greater = False
-                equal = True
-                for i in range(len(neededJoltages)):
-                    if newJoltages[i] > neededJoltages[i]:
-                        greater = True
-                    if newJoltages[i] < neededJoltages[i]:
-                        equal = False
-                if greater:
-                    continue
-                if equal:
-                    return steps+1
-                visited[newJoltages] = steps+1
-                q.append((newJoltages, steps+1))
-                print(newJoltages)
-    return -1
+    N = len(buttons)  # number of buttons
+    J = len(neededJoltages)
+    # try to find vector x, which is [Nx1] and represents the number of each button presses.
+    c = [1] * N  # cT * x = total button presses
+    # [J x N] each row represents the buttons that would light up that indicator.
+    A_eq = [[1 if i in b else 0 for b in buttons] for i in range(J)]
+    b_eq = list(neededJoltages)  # [Jx1]
+    res = linprog(c, A_eq=A_eq, b_eq=b_eq, bounds=(0, None), integrality=1)
+    print(res.fun, res.x) # res.x is x. res.fun = cT * x which is the sum of all the presses.
+    return round(res.fun)
 
 
 inputs = [line.strip() for line in sys.stdin]
@@ -47,7 +25,7 @@ for line in inputs:
     startOfJoltage = line.find('{')
     joltageString = line[startOfJoltage+1:-1]
     joltages = [int(j) for j in joltageString.split(',')]
-    
+
     buttons = []
     buttonString = line[endOfLights+2:startOfJoltage-1]
     for s in buttonString.split():
@@ -55,7 +33,7 @@ for line in inputs:
         button = [int(d) for d in s.split(',')]
         buttons.append(button)
     pushes = findFewestPresses(joltages, buttons)
-    print(lightString, buttons, pushes)
+    print(pushes)
     count += pushes
 
 print(count)
