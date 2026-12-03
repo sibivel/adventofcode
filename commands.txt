@@ -5,3 +5,8 @@ cat input.txt | python3 run2.py
 
 cat example.txt | java Main.java
 cat input.txt | java Main.java
+
+python .\run_advent.py .\2026\1\run1.py
+python .\run_advent.py .\2026\1\run2.py -e 
+
+ python .\new.py 2026 2
