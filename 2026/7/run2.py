@@ -213,7 +213,7 @@ def search(a, seen=set(), pre=''):
     print(pre, 'start', a, id(a), [normalize_rule(r) for r in rules[id(a)]])
     a = id(a)
     if a in coords:
-        print(pre, a, 'found')
+        print(pre, a, 'found', coords[a])
         return True
     if a in seen:
         print(pre, a, 'cycle')
@@ -226,7 +226,7 @@ def search(a, seen=set(), pre=''):
                 solved = solved and b not in seen and search(
                     b, seen, pre + '    ')
         if solved:
-            print(pre, a, 'solved', rule)
+            print(pre, a, 'solved', coords[a], rule)
             return True
     print(pre, a, 'not found')
     return False
