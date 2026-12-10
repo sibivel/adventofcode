@@ -87,19 +87,19 @@ def available_to_chars(neighbor_availability):
 
 def available_to_chars2(neighbor_availability, neighbor_dots):
     up, down, left, right = neighbor_availability
-    _, down_dot, _, right_dot = neighbor_dots
+    up_dot, down_dot, left_dot, right_dot = neighbor_dots
     l = []
-    if up and (down or down_dot) and not left and not right:
+    if (up or up_dot) and (down or down_dot) and not left and not right:
         l.append('|')
-    if left and (right or right_dot) and not up and not down:
+    if (left or left_dot) and (right or right_dot) and not up and not down:
         l.append('-')
     if (right or right_dot) and (down or down_dot) and not left and not up:
         l.append('F')
-    if left and (down or down_dot) and not up and not right:
+    if (left or left_dot) and (down or down_dot) and not up and not right:
         l.append('7')
-    if up and (right or right_dot) and not left and not down:
+    if (up or up_dot) and (right or right_dot) and not left and not down:
         l.append('L')
-    if left and up and not right and not down:
+    if (left or left_dot) and (up or up_dot) and not right and not down:
         l.append('J')
     return l
 
@@ -136,36 +136,41 @@ def get_connections(r, c):
 non_walls = []
 
 
-def validate():
-    # print()
-    # print('V')
-    seen = set()
-    q = [non_walls[0]]
-    while q:
-        r, c = q.pop()
-        # print(r, c, grid[r][c])
-        seen.add((r, c))
-        connections = get_connections(r, c)
-        if len(connections) != 2:
-            return False
-        for conn in connections:
-            if conn not in seen:
-                q.append(conn)
-    return len(seen) == len(non_walls)
+def next_nodes(r, c, char):
+    if char == '|':
+        return [(r-1, c), (r+1, c)]
+    if char == '-':
+        return [(r, c-1), (r, c+1)]
+    if char == 'F':
+        return [(r+1, c), (r, c+1)]
+    if char == '7':
+        return [(r+1, c), (r, c-1)]
+    if char == 'L':
+        return [(r-1, c), (r, c+1)]
+    if char == 'J':
+        return [(r-1, c), (r, c-1)]
 
-
-def populate2(start, dots):
-    if start == len(dots):
-        return validate()
-    r, c = dots[start]
-    chars = get_possible_chars2(get_neighbors(r, c))
-    if not chars:
-        return False
+def populate2(node, prev, seen):
+    if len(seen) % 100 == 0:
+        print(len(seen))
+    if node in seen:
+        return len(seen) == NON_WALL_COUNT
+    seen.add(node)
+    r,c = node
+    chars = [grid[r][c]]
+    if grid[r][c] == '.':
+        chars = get_possible_chars2(get_neighbors(r, c))
+    old = grid[r][c]
     for char in chars:
         grid[r][c] = char
-        if populate2(start+1, dots):
+        nexts = next_nodes(r, c, char)
+        if prev and prev not in nexts:
+            continue
+        nex = [n for n in nexts if n != prev][0]
+        if populate2(nex, node, seen):
             return True
-    grid[r][c] = '.'
+    grid[r][c] = old
+    seen.remove(node)
     return False
 
 
@@ -206,8 +211,8 @@ for r in range(R):
             dots.append((r, c))
         if grid[r][c] != '#':
             non_walls.append((r, c))
-
-print(populate2(0, dots))
+NON_WALL_COUNT = len(non_walls)
+print(populate2(dots[0], None, set()))
 
 print_grid()
 print(to_print_time())
