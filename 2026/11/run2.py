@@ -1,5 +1,4 @@
 import sys
-import numpy as np
 
 inputs = [line.strip() for line in sys.stdin]
 inputs = list(reversed(inputs))
@@ -46,10 +45,10 @@ def reverse_operation(acc, splits):
     op = splits[3]
     if op == '+':
         x = int(splits[4])
-        return (acc[0] - x, acc[1] - x)
+        return tuple(sorted([acc[0] - x, acc[1] - x]))
     else:
         x = int(splits[2])
-        return (x - acc[0], x-acc[1])
+        return tuple(sorted([x - acc[0], x-acc[1]]))
 
 def eval_operation(splits):
     op = splits[3]
@@ -71,7 +70,7 @@ def merge(accs):
     new_accs = []
     acc = list(accs[0])
     for acc2 in accs:
-        if acc2[0] <= acc[1]:
+        if acc2[0] <= acc[1]+1:
             acc[1] = max(acc2[1], acc[1])
         else:
             new_accs.append(tuple(acc))
@@ -79,6 +78,11 @@ def merge(accs):
     new_accs.append(tuple(acc))
     return new_accs
 
+def count(accs):
+    c = 0
+    for acc in accs:
+        c += acc[1] - acc[0] + 1
+    return c
 accs = [(2026, 2026)]
 n = 0
 for line in inputs:
@@ -89,5 +93,6 @@ for line in inputs:
     accs = merge(sorted(set(next_accs)))
     n += 1
     print(n, len(accs))
-print(n, accs)
-    
+
+print(accs)
+print(count(accs), len(accs), n)
